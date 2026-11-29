@@ -1,0 +1,27 @@
+# Secretos y entorno
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+
+# Backups y dumps locales
+backups/
+*.sql
+*.sql.gz
+*.dump
+*.tar.gz
+
+# Cloudflare Wrangler / Node
+node_modules/
+.wrangler/
+.dev.vars
+
+# Sistema / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
