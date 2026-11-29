@@ -1,0 +1,16 @@
+﻿name: Validate Platform Config
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON files
+        run: jq empty compose/docker-daemon.json
+      - name: Validate shell scripts syntax
+        run: bash -n scripts/*.sh

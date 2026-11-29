@@ -1,0 +1,17 @@
+name = "edmarod-status-monitor"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+# Crear el KV namespace con:
+#   wrangler kv namespace create STATUS_KV
+# y pegar el id aquí:
+[[kv_namespaces]]
+binding = "STATUS_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Secretos a configurar con `wrangler secret put`:
+#   wrangler secret put TELEGRAM_BOT_TOKEN
+#   wrangler secret put TELEGRAM_CHAT_ID
