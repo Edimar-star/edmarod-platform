@@ -1,4 +1,4 @@
-# Monitoreo interno de la Engineering Platform (edmarod.com)
+﻿# Monitoreo interno de la Engineering Platform (edmarod.com)
 # IMPORTANTE: Enlazar puertos SOLO a la IP de Tailscale (ej. 100.x.y.z) o 127.0.0.1.
 # Nunca exponer estos paneles directamente a Internet.
 
@@ -22,7 +22,7 @@ services:
     container_name: edmarod-dozzle
     restart: unless-stopped
     ports:
-      - "${TAILSCALE_IP:-127.0.0.1}:8080:8080"
+      - "${TAILSCALE_IP:-127.0.0.1}:8088:8080"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     environment:

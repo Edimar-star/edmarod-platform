@@ -1,4 +1,4 @@
-name = "edmarod-status-monitor"
+﻿name = "edmarod-status-monitor"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
@@ -10,7 +10,7 @@ crons = ["*/5 * * * *"]
 # y pegar el id aquí:
 [[kv_namespaces]]
 binding = "STATUS_KV"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "b68b44dde325450ab4eb3ebf782e96a6"
 
 # Secretos a configurar con `wrangler secret put`:
 #   wrangler secret put TELEGRAM_BOT_TOKEN
