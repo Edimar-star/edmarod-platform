@@ -1,0 +1,6 @@
+﻿# <tipo>(<alcance>): <resumen corto en imperativo, max 72 chars>
+#
+# Tipos: feat | fix | docs | chore | refactor | test | ci | perf
+# Reglas:
+# - 1 cambio logico = 1 commit (evitar commits grandes o mezclados)
+# - Explica el POR QUE en el cuerpo solo si hace falta (opcional)
