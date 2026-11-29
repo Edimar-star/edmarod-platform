@@ -1,0 +1,41 @@
+﻿# Evitar gasto innecesario de tokens indexando dependencias, builds y datos pesados
+node_modules/
+.venv/
+venv/
+__pycache__/
+dist/
+build/
+.next/
+.astro/
+.expo/
+.wrangler/
+.git/
+
+# Lockfiles y artefactos grandes
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+uv.lock
+poetry.lock
+
+# Datos, backups y binarios
+*.parquet
+*.csv
+*.xlsx
+*.xls
+*.dump
+*.sql
+*.sql.gz
+*.tar.gz
+*.zip
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Secretos (nunca leer ni exponer)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
