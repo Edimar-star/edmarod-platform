@@ -1,0 +1,61 @@
+# Servicios compartidos base para la Engineering Platform (edmarod.com)
+# Reglas de seguridad:
+# - Sin puertos expuestos al host (0.0.0.0)
+# - Cada proyecto usa su propia DB y usuario en PostgreSQL, y su propia red Docker
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: edmarod-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?POSTGRES_SUPERUSER_PASSWORD is required}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - edmarod_shared
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_SUPERUSER:-postgres}"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: "1.5"
+
+  redis:
+    image: redis:7-alpine
+    container_name: edmarod-redis
+    restart: unless-stopped
+    command: >
+      redis-server
+      --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+      --maxmemory 512mb
+      --maxmemory-policy allkeys-lru
+      --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks:
+      - edmarod_shared
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$REDIS_PASSWORD\" ping | grep PONG"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+          cpus: "0.5"
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  edmarod_shared:
+    name: edmarod_shared
+    driver: bridge
