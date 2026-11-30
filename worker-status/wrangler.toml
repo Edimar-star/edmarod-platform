@@ -2,16 +2,17 @@
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
+routes = [
+  { pattern = "status.edmarod.com", custom_domain = true }
+]
+
 [triggers]
 crons = ["*/5 * * * *"]
 
-# Crear el KV namespace con:
-#   wrangler kv namespace create STATUS_KV
-# y pegar el id aquí:
 [[kv_namespaces]]
 binding = "STATUS_KV"
 id = "b68b44dde325450ab4eb3ebf782e96a6"
 
-# Secretos a configurar con `wrangler secret put`:
-#   wrangler secret put TELEGRAM_BOT_TOKEN
-#   wrangler secret put TELEGRAM_CHAT_ID
+# Secretos (configurar en Cloudflare Dashboard o `wrangler secret put`):
+#   TELEGRAM_BOT_TOKEN
+#   TELEGRAM_CHAT_ID
