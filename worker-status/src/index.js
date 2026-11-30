@@ -116,6 +116,102 @@ function sanitizePublicPayload(raw) {
   };
 }
 
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function statusMeta(status) {
+  switch (status) {
+    case "operational": return { label: "Operational", color: "#22c55e" };
+    case "degraded": return { label: "Degraded", color: "#f59e0b" };
+    case "outage":
+    case "major_outage": return { label: "Outage", color: "#ef4444" };
+    case "planned": return { label: "Planned", color: "#64748b" };
+    default: return { label: "Initializing", color: "#38bdf8" };
+  }
+}
+
+function renderStatusHtml(data) {
+  const overall = statusMeta(data.overall);
+  const bannerText =
+    data.overall === "operational" ? "All active systems operational" :
+    data.overall === "initializing" ? "Platform provisioning in progress" :
+    data.overall === "major_outage" ? "Major service outage detected" :
+    "Partial service degradation";
+
+  const cards = data.services.map((s) => {
+    const m = statusMeta(s.status);
+    const bars = (s.recentTicks || "").padStart(30, ".").slice(-30).split("").map((t) => {
+      const bg = t === "1" ? "#22c55e" : t === "0" ? "#ef4444" : "#1e293b";
+      return `<span style="display:inline-block;width:6px;height:18px;border-radius:2px;background:${bg};margin-right:2px;"></span>`;
+    }).join("");
+    const metaRight = s.uptime24h !== null
+      ? `${s.uptime24h}% · ${s.latencyMs ?? "-"} ms`
+      : "Coming soon";
+    return `
+      <div class="card">
+        <div class="row">
+          <div>
+            <div class="name">${escapeHtml(s.name)}</div>
+            <div class="url">${escapeHtml(s.url)}</div>
+          </div>
+          <div class="pill" style="border-color:${m.color};color:${m.color};">● ${m.label}</div>
+        </div>
+        <div class="row foot">
+          <div class="bars" aria-label="Recent checks">${bars}</div>
+          <div class="meta">${escapeHtml(metaRight)}</div>
+        </div>
+      </div>`;
+  }).join("");
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta http-equiv="refresh" content="60" />
+  <title>System Status — edmarod.com</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:#0b1120; color:#e2e8f0; }
+    main { max-width:760px; margin:0 auto; padding:48px 20px; }
+    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+    h1 { margin:0; font-size:1.35rem; letter-spacing:0.04em; }
+    a { color:#38bdf8; text-decoration:none; font-size:0.9rem; }
+    .banner { padding:16px 20px; border-radius:12px; background:#111827; border:1px solid ${overall.color}; margin-bottom:24px; display:flex; justify-content:space-between; align-items:center; }
+    .card { background:#111827; border:1px solid #1e293b; border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .foot { margin-top:12px; }
+    .name { font-weight:600; font-size:1rem; }
+    .url, .meta, footer { color:#94a3b8; font-size:0.82rem; }
+    .pill { font-size:0.8rem; font-weight:600; padding:4px 10px; border-radius:999px; border:1px solid; white-space:nowrap; }
+    footer { margin-top:28px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>EDMAROD · SYSTEM STATUS</h1>
+      <a href="https://edmarod.com">← Portfolio</a>
+    </header>
+    <section class="banner">
+      <strong style="color:${overall.color};">● ${escapeHtml(bannerText)}</strong>
+      <span class="meta">Updated: ${escapeHtml(data.updatedAt || "pending first tick")}</span>
+    </section>
+    ${cards}
+    <footer>
+      <span>External monitor running on Cloudflare Edge (independent from VPS)</span>
+      <a href="/api/status">JSON API</a>
+    </footer>
+  </main>
+</body>
+</html>`;
+}
+
 export default {
   async scheduled(_event, env) {
     const previousRaw = await env.STATUS_KV.get(KV_KEY);
@@ -159,6 +255,19 @@ export default {
         headers: {
           "Content-Type": "application/json; charset=utf-8",
           "Access-Control-Allow-Origin": "*",
+          "Cache-Control": "public, max-age=30",
+        },
+      });
+    }
+    if (url.pathname === "/") {
+      const stored = await env.STATUS_KV.get(KV_KEY);
+      const data = stored
+        ? sanitizePublicPayload(JSON.parse(stored))
+        : sanitizePublicPayload({ overall: "initializing", updatedAt: null, services: SERVICES.map((s) => ({ ...s, status: s.enabled ? "unknown" : "planned", latencyMs: null, uptime24h: null, history: "", checkedAt: null })) });
+
+      return new Response(renderStatusHtml(data), {
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
           "Cache-Control": "public, max-age=30",
         },
       });
