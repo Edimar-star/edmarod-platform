@@ -7,7 +7,7 @@
  */
 
 const SERVICES = [
-  { id: "excel-engine", name: "Excel Automation Engine", url: "https://excel.edmarod.com/health", publicUrl: "https://excel.edmarod.com", enabled: false },
+  { id: "excel-engine", name: "Excel Automation Engine", url: "https://excel.edmarod.com/health", publicUrl: "https://excel.edmarod.com", enabled: true },
   { id: "wegotyou", name: "WeGotYou", url: "https://wegotyou.edmarod.com/health", publicUrl: "https://wegotyou.edmarod.com", enabled: false },
   { id: "data-platform", name: "Data / ML Platform", url: "https://data.edmarod.com/health", publicUrl: "https://data.edmarod.com", enabled: false },
   { id: "support-platform", name: "Support Platform", url: "https://support.edmarod.com/health", publicUrl: "https://support.edmarod.com", enabled: false },
