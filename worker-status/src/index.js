@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Cloudflare Worker — Monitor externo y Status Page de edmarod.com
  * - Cron cada 5 min (288 escrituras/dia, dentro del limite gratuito de 1,000/dia en KV)
  * - Guarda estado actual + ventana movil de 24h (ultimos 288 checks) en 1 sola clave KV
@@ -12,7 +12,7 @@ const SERVICES = [
   { id: "data-platform", name: "Data / ML Platform", url: "https://data.edmarod.com/health", publicUrl: "https://data.edmarod.com", enabled: false },
   { id: "support-platform", name: "Support Platform", url: "https://support.edmarod.com/health", publicUrl: "https://support.edmarod.com", enabled: false },
   { id: "platform", name: "Engineering Platform", url: "https://platform.edmarod.com/health", publicUrl: "https://platform.edmarod.com", enabled: false },
-  { id: "docs-hub", name: "Engineering Docs Hub", url: "https://docs.edmarod.com/", publicUrl: "https://docs.edmarod.com", enabled: false },
+  { id: "docs-hub", name: "Engineering Docs Hub", url: "https://docs.edmarod.com/", publicUrl: "https://docs.edmarod.com", enabled: true },
 ];
 
 const KV_KEY = "status_v1";
