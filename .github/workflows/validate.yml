@@ -14,3 +14,5 @@ jobs:
         run: jq empty compose/docker-daemon.json
       - name: Validate shell scripts syntax
         run: bash -n scripts/*.sh
+      - name: Validate Status Worker JS syntax
+        run: node --check worker-status/src/index.js
